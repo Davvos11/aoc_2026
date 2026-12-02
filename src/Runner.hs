@@ -1,5 +1,5 @@
 -- | Runs a day's solution against its example files and the real input.
-module Runner (runDay, checkAllExamples) where
+module Runner (runDay, checkExamplesFor) where
 
 import Control.Exception (SomeException, evaluate, try)
 import Control.Monad (forM, when)
@@ -71,10 +71,11 @@ runDay day inputFile = do
       putStrLn ("Part 1: " <> p1 input)
       putStrLn ("Part 2: " <> p2 input)
 
--- | Check the examples of every day. True when all of them pass.
-checkAllExamples :: IO Bool
-checkAllExamples = do
-  results <- forM (zip [1 ..] days) (uncurry checkExamples)
+-- | Check the examples of the given days (all days when empty). True when all of them pass.
+checkExamplesFor :: [Int] -> IO Bool
+checkExamplesFor only = do
+  results <- forM (zip [1 ..] days) $ \(day, sol) ->
+    if null only || day `elem` only then checkExamples day sol else pure True
   pure (and results)
 
 -- | An example file: expected answers, a line with @---@, then the input.

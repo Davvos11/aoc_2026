@@ -14,6 +14,7 @@ cabal update
 cabal run aoc -- 1              # check examples, then solve input/day01.txt
 cabal run aoc -- 1 other.txt    # solve another input file
 cabal test                      # check all examples
+cabal test --test-options=2     # check examples of day 2 only
 ```
 
 Solve in `src/DayNN.hs` (`part1`, `part2`: any `Show` result).
