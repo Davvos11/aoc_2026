@@ -16,6 +16,7 @@ common shared
 
 library
     import:           shared
+    build-depends: extra
     hs-source-dirs:   src
     exposed-modules:
         Runner
