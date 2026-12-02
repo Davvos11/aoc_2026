@@ -6,6 +6,7 @@ import Control.Monad (forM, when)
 import Data.Char (isSpace)
 import Data.List (dropWhileEnd, intercalate, isPrefixOf, sort, stripPrefix)
 import Data.Maybe (catMaybes, fromMaybe)
+import Data.Word (Word64)
 import Day01 qualified
 import Day02 qualified
 import Day03 qualified
@@ -20,6 +21,7 @@ import Day11 qualified
 import Day12 qualified
 import System.Directory (doesDirectoryExist, doesFileExist, listDirectory)
 import System.Exit (die)
+import GHC.Clock (getMonotonicTimeNSec)
 import System.FilePath (takeBaseName, (</>))
 import Text.Printf (printf)
 
@@ -68,8 +70,27 @@ runDay day inputFile = do
     then putStrLn ("No input file at " <> file)
     else do
       input <- readFile file
-      putStrLn ("Part 1: " <> p1 input)
-      putStrLn ("Part 2: " <> p2 input)
+      _ <- evaluate (length input) -- read the whole file now, so it isn't part of the timing
+      timePart 1 p1 input
+      timePart 2 p2 input
+
+-- | Solve one part and print the answer with how long it took.
+timePart :: Int -> (String -> String) -> String -> IO ()
+timePart n f input = do
+  start <- getMonotonicTimeNSec
+  answer <- evaluate (forceString (f input))
+  end <- getMonotonicTimeNSec
+  printf "Part %d: %s (%s)\n" n answer (formatDuration (end - start))
+
+formatDuration :: Word64 -> String
+formatDuration ns
+  | ns < 1000 = printf "%d ns" ns
+  | ns < 1000000 = printf "%d μs" (ns `div` 1000)
+  | ns < 1000000000 = printf "%d ms" (ns `div` 1000000)
+  | otherwise = printf "%.2f s" (fromIntegral ns / 1e9 :: Double)
+
+forceString :: String -> String
+forceString s = length s `seq` s
 
 -- | Check the examples of the given days (all days when empty). True when all of them pass.
 checkExamplesFor :: [Int] -> IO Bool
@@ -109,7 +130,6 @@ checkPart n f want input = do
       | got == want -> (printf "part %d ✓ %s" n got, True)
       | otherwise -> (printf "part %d ✗ %s (expected %s)" n got want, False)
   where
-    forceString s = length s `seq` s
     firstLine = takeWhile (/= '\n')
 
 -- | Files in examples/ named dayNN.txt, dayNN-a.txt, dayNN-part2.txt, ...
